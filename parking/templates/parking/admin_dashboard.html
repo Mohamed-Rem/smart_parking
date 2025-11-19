@@ -1,0 +1,355 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - Smart Parking</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #e9f0ff, #ffffff);
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* NAVBAR */
+        .navbar-custom {
+            background: rgba(44, 62, 80, 0.9);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 4px 12px rgba(0,0,0,.15);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+        }
+
+        /* CARDS */
+        .soft-card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            backdrop-filter: blur(10px);
+        }
+
+        /* STATS CARDS */
+        .stat-card {
+            border-radius: 18px;
+            padding: 25px;
+            color: white;
+            box-shadow: 0px 8px 20px rgba(0,0,0,0.08);
+        }
+
+        .stat-title {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        /* TABLE STYLE */
+        .table thead {
+            border-radius: 12px;
+        }
+
+        .table-hover tbody tr:hover {
+            background: rgba(0,0,0,0.04);
+        }
+
+        /* BUTTONS */
+        .btn-soft-danger:hover {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-soft-danger {
+            border-color: #dc3545;
+            color: #dc3545;
+        }
+
+        .btn-soft-success {
+            border-color: #198754;
+            color: #198754;
+        }
+
+        .btn-soft-success:hover {
+            background: #198754;
+            color: white;
+        }
+    </style>
+</head>
+
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="{% url 'dashboard' %}">🚗 Smart Parking — Admin</a>
+        <a href="{% url 'logout' %}" class="btn btn-light btn-sm">Déconnexion</a>
+    </div>
+</nav>
+
+<div class="container mt-4">
+
+    <h3 class="fw-bold text-primary mb-4">Tableau de bord Administrateur</h3>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-info">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- ========= STATS GLOBAL ========= -->
+    <div class="row text-center mb-4">
+
+        <div class="col-md-4 mb-3">
+            <div class="stat-card bg-primary">
+                <div class="stat-title">Total Parkings</div>
+                <div class="stat-value">{{ total_parkings }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="stat-card bg-success">
+                <div class="stat-title">Total Places</div>
+                <div class="stat-value">{{ total_places }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="stat-card bg-warning">
+                <div class="stat-title">Total Réservations</div>
+                <div class="stat-value">{{ total_reservations }}</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ========= USERS SECTION ========= -->
+    <div class="soft-card mb-4">
+        <h5 class="fw-bold mb-3">👤 Gestion des Utilisateurs</h5>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Nom</th>
+                        <th>Email</th>
+                        <th>Date d'inscription</th>
+                        <th>Réservations</th>
+                        <th>Statut</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td>{{ u.username }}</td>
+                        <td>{{ u.email }}</td>
+                        <td>{{ u.date_joined|date:"d/m/Y" }}</td>
+                        <td>{{ u.reservations.count }}</td>
+
+                        <td>
+                            {% if u.is_superuser %}
+                                <span class="badge bg-primary">Admin</span>
+                            {% elif u.is_active %}
+                                <span class="badge bg-success">Actif</span>
+                            {% else %}
+                                <span class="badge bg-danger">Banni</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-center">
+                            {% if not u.is_superuser %}
+                                <a href="{% url 'toggle_user_active' u.id %}"
+                                   class="btn btn-sm {% if u.is_active %}btn-soft-danger{% else %}btn-soft-success{% endif %}">
+                                    {% if u.is_active %}Bannir{% else %}Réactiver{% endif %}
+                                </a>
+
+                                <a href="{% url 'delete_user' u.id %}"
+                                   class="btn btn-sm btn-outline-secondary">
+                                    Supprimer
+                                </a>
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr><td colspan="6" class="text-center text-muted py-3">Aucun utilisateur trouvé.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+        <!-- ========= PARKINGS SECTION ========= -->
+    <div class="soft-card mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold">🅿️ Gestion des Parkings</h5>
+            <a href="{% url 'add_parking' %}" class="btn btn-success btn-sm">
+                + Ajouter un Parking
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Nom</th>
+                        <th>Ville</th>
+                        <th>Adresse</th>
+                        <th>Places</th>
+                        <th>MAC ESP32</th>
+                        <th>Statut</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for p in parkings %}
+                    <tr>
+                        <td>{{ p.name }}</td>
+                        <td>{{ p.city }}</td>
+                        <td>{{ p.location }}</td>
+                        <td>{{ p.total_places }}</td>
+                        <td>{{ p.esp_mac_address }}</td>
+
+                        <td>
+                            {% if p.status %}
+                                <span class="badge bg-success">En ligne</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Hors ligne</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-center">
+                            <a href="{% url 'parking_detail' p.id %}"
+                               class="btn btn-outline-primary btn-sm">
+                                Voir
+                            </a>
+
+                            <a href="{% url 'edit_parking' p.id %}"
+                               class="btn btn-outline-warning btn-sm">
+                                Modifier
+                            </a>
+
+                            <a href="{% url 'delete_parking' p.id %}"
+                               class="btn btn-outline-danger btn-sm">
+                                Supprimer
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-3">
+                            Aucun parking trouvé.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+
+
+
+    <!-- ========= PARKING HISTORY ========= -->
+    <div class="soft-card mb-4">
+        <h5 class="fw-bold mb-3">📜 Historique des Parkings</h5>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Parking</th>
+                        <th>Place</th>
+                        <th>Utilisateur</th>
+                        <th>Action</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for h in historiques %}
+                    <tr>
+                        <td>{{ h.parking.name }}</td>
+                        <td>{% if h.place %}{{ h.place.number }}{% else %}-{% endif %}</td>
+                        <td>{{ h.user.username }}</td>
+                        <td>
+                            {% if h.action == "entry" %}
+                                <span class="badge bg-success">Entrée</span>
+                            {% else %}
+                                <span class="badge bg-danger">Sortie</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ h.timestamp|date:"d/m/Y H:i" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center text-muted py-3">Aucun historique trouvé.</td></tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+
+
+    <!-- ========= RESERVATIONS ========= -->
+    <div class="soft-card mb-5">
+        <h5 class="fw-bold mb-3">📅 Réservations</h5>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-warning">
+                    <tr>
+                        <th>Code entrée / sortie</th>
+                        <th>Utilisateur</th>
+                        <th>Parking</th>
+                        <th>Place</th>
+                        <th>Début</th>
+                        <th>Fin</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for r in reservations %}
+                    <tr>
+                        <td>{{ r.entry_code }} / {{ r.exit_code }}</td>
+                        <td>{{ r.user.username }}</td>
+                        <td>{{ r.place.parking.name }}</td>
+                        <td>{{ r.place.number }}</td>
+                        <td>{{ r.start_time|date:"d/m/Y H:i" }}</td>
+                        <td>{{ r.end_time|date:"d/m/Y H:i" }}</td>
+
+                        <td>
+                            <a href="{% url 'admin_cancel_reservation' r.id %}"
+                               class="btn btn-sm btn-soft-danger">
+                               Annuler
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted py-3">Aucune réservation trouvée.</td></tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

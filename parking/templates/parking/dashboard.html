@@ -1,0 +1,193 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - Smart Parking</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Custom Style -->
+    <link href="{% static 'parking/css/style.css' %}" rel="stylesheet">
+
+    <style>
+        /* ---------- GLOBAL ---------- */
+        body {
+            background: linear-gradient(135deg, #e9f0ff, #ffffff);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .soft-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.07);
+        }
+
+        /* ---------- NAVBAR ---------- */
+        .navbar-custom {
+            background: rgba(44, 62, 80, 0.85);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 10px rgba(0,0,0,.1);
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        /* ---------- TABLE ---------- */
+        .table thead {
+            border-radius: 12px;
+        }
+
+        .table-hover tbody tr:hover {
+            background: rgba(0, 123, 255, 0.06);
+        }
+
+        .progress {
+            height: 18px;
+            border-radius: 10px;
+            background: #eaeaea;
+        }
+
+        /* ---------- BUTTONS ---------- */
+        .btn-primary-soft {
+            background: #5a8dee;
+            color: white;
+            border-radius: 8px;
+            border: none;
+            padding: 6px 15px;
+            box-shadow: 0 3px 12px rgba(90,141,238,0.35);
+            transition: 0.2s;
+        }
+        .btn-primary-soft:hover {
+            background: #4675d4;
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #4CAF50, #3d8f41);
+            color: white;
+            border-radius: 10px;
+            padding: 8px 20px;
+            border: none;
+            box-shadow: 0px 6px 15px rgba(76,175,80,0.3);
+        }
+
+        .search-box {
+            border-radius: 12px;
+            box-shadow: 0px 4px 12px rgba(0,0,0,.06);
+        }
+    </style>
+</head>
+
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#">🚗 Smart Parking</a>
+
+        <div class="d-flex align-items-center">
+
+            {% if user.is_superuser %}
+            <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-light btn-sm me-2">Admin</a>
+            {% endif %}
+
+            <a href="{% url 'user_profile' %}" class="btn btn-outline-light btn-sm me-2">Mon Compte</a>
+
+            <a href="{% url 'logout' %}" class="btn btn-light btn-sm">Déconnexion</a>
+        </div>
+    </div>
+</nav>
+
+<!-- MAIN -->
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold text-primary">📊 Tableau de bord</h3>
+
+        {% if user.is_superuser %}
+        <a href="{% url 'add_parking' %}" class="btn-add">+ Ajouter un parking</a>
+        {% endif %}
+    </div>
+
+    <!-- Barre de recherche -->
+    <form method="GET" class="input-group mb-3">
+        <input type="text" name="q" class="form-control search-box" placeholder="Rechercher un parking (nom, ville)" value="{{ query }}">
+        <button class="btn btn-primary-soft" type="submit">🔍 Rechercher</button>
+    </form>
+
+    <!-- Card tableau -->
+    <div class="soft-card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-primary text-dark">
+                    <tr>
+                        <th>Nom</th>
+                        <th>Ville</th>
+                        <th>Places</th>
+                        <th>Libres</th>
+                        <th>Occupation</th>
+                        <th>Statut</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for p in parkings %}
+                    <tr>
+                        <td class="fw-bold">{{ p.name }}</td>
+                        <td>{{ p.city }}</td>
+                        <td>{{ p.total_places }}</td>
+                        <td>{{ p.available_places }}</td>
+
+                        <!-- TAUX OCCUPATION -->
+                        <td style="width: 200px;">
+                            <div class="progress">
+                                <div class="progress-bar 
+                                    {% if p.occupation_rate > 80 %}bg-danger
+                                    {% elif p.occupation_rate > 50 %}bg-warning
+                                    {% else %}bg-success{% endif %}"
+                                    style="width: {{ p.occupation_rate }}%;">
+                                    {{ p.occupation_rate }}%
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- STATUS -->
+                        <td>
+                            {% if p.status %}
+                                <span class="badge bg-success">En ligne</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Hors ligne</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- ACTIONS -->
+                        <td class="text-center">
+                            <a href="{% url 'parking_detail' p.id %}" class="btn btn-sm btn-outline-primary">Voir</a>
+
+                            {% if user.is_superuser %}
+                            <a href="{% url 'edit_parking' p.id %}" class="btn btn-sm btn-outline-warning">Modifier</a>
+                            <a href="{% url 'delete_parking' p.id %}" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">Aucun parking trouvé.</td></tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

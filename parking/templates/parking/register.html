@@ -1,0 +1,133 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Inscription - Smart Parking</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #d7e3ff, #ffffff);
+            font-family: 'Inter', sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .register-card {
+            width: 400px;
+            padding: 35px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            box-shadow: 0px 12px 35px rgba(0,0,0,0.15);
+            animation: fadeIn .7s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-control {
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .btn-register {
+            background: linear-gradient(135deg, #4CAF50, #3d8f41);
+            border-radius: 12px;
+            padding: 10px;
+            color: white;
+            border: none;
+            font-weight: 600;
+            box-shadow: 0px 6px 15px rgba(76,175,80,0.35);
+            transition: .25s ease;
+        }
+
+        .btn-register:hover {
+            background: linear-gradient(135deg, #3d8f41, #357a38);
+            transform: translateY(-2px);
+        }
+
+        a {
+            text-decoration: none;
+            color: #4571d8;
+            font-weight: 600;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .title-icon {
+            font-size: 3rem;
+            color: #4a74dd;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="register-card">
+
+    <div class="text-center mb-3">
+        <div class="title-icon">🚗</div>
+        <h3 class="fw-bold text-primary mt-2">Smart Parking</h3>
+        <p class="text-muted">Créer un nouveau compte</p>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-warning py-2">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <!-- Username -->
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Nom d'utilisateur</label>
+            <input type="text" name="username" class="form-control"
+                   placeholder="Ex : amine_2000" required>
+        </div>
+
+        <!-- Email -->
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Adresse e-mail</label>
+            <input type="email" name="email" class="form-control"
+                   placeholder="Ex : amine@gmail.com" required>
+        </div>
+
+        <!-- Password -->
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Mot de passe</label>
+            <input type="password" name="password" class="form-control"
+                   placeholder="Mot de passe" required>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Confirmer le mot de passe</label>
+            <input type="password" name="confirm_password" class="form-control"
+                   placeholder="Confirmez le mot de passe" required>
+        </div>
+
+        <button type="submit" class="btn-register w-100">
+            Créer un compte
+        </button>
+    </form>
+
+    <p class="text-center mt-3">
+        Déjà inscrit ?
+        <a href="{% url 'login' %}">Se connecter</a>
+    </p>
+
+</div>
+
+</body>
+</html>

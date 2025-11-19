@@ -1,0 +1,18 @@
+body {
+    background: linear-gradient(120deg, #4e73df, #1cc88a);
+    color: #333;
+}
+
+.card {
+    border-radius: 15px;
+}
+
+.table {
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  font-size: 12px;
+  color: white;
+}

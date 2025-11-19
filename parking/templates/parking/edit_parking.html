@@ -1,0 +1,98 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Modifier Parking</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #e9f0ff, #ffffff);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .card-form {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 18px;
+            padding: 30px;
+            box-shadow: 0px 12px 28px rgba(0, 0, 0, 0.08);
+            backdrop-filter: blur(10px);
+        }
+
+        .form-control {
+            border-radius: 12px;
+            padding: 10px 14px;
+        }
+
+        .btn-warning-gradient {
+            background: linear-gradient(135deg, #FFB74D, #F57C00);
+            border-radius: 12px;
+            padding: 10px 20px;
+            color: white;
+            border: none;
+            font-weight: 600;
+            box-shadow: 0px 8px 18px rgba(245, 124, 0, 0.35);
+            transition: 0.2s ease;
+        }
+
+        .btn-warning-gradient:hover {
+            background: linear-gradient(135deg, #F57C00, #EF6C00);
+            transform: translateY(-2px);
+        }
+
+        .page-title {
+            font-weight: 700;
+            color: #2c3e50;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container d-flex justify-content-center mt-5">
+
+    <div class="col-md-6">
+        <div class="card-form">
+
+            <h3 class="page-title mb-4 text-center">Modifier le Parking</h3>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <!-- Nom -->
+                <label class="form-label">Nom du parking</label>
+                <input type="text" name="name" value="{{ parking.name }}"
+                       class="form-control mb-3" required>
+
+                <!-- Ville -->
+                <label class="form-label">Ville</label>
+                <input type="text" name="city" value="{{ parking.city }}"
+                       class="form-control mb-3" required>
+
+                <!-- Adresse -->
+                <label class="form-label">Adresse</label>
+                <input type="text" name="location" value="{{ parking.location }}"
+                       class="form-control mb-3" required>
+
+                <!-- MAC -->
+                <label class="form-label">Adresse MAC de l'ESP32</label>
+                <input type="text" name="mac" value="{{ parking.esp_mac_address }}"
+                       class="form-control mb-3" required>
+
+                <!-- Places totales -->
+                <label class="form-label">Nombre total de places</label>
+                <input type="number" name="total_places" value="{{ parking.total_places }}"
+                       class="form-control mb-4" required>
+
+                <button class="btn-warning-gradient w-100">Sauvegarder</button>
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>
